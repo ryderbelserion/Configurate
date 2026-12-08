@@ -1,17 +1,18 @@
-import org.gradle.api.artifacts.VersionCatalog
-import org.gradle.api.artifacts.VersionCatalogsExtension
-import org.gradle.api.publish.maven.MavenPublication
-import org.gradle.external.javadoc.StandardJavadocDocletOptions
-import org.gradle.kotlin.dsl.*
+import java.time.LocalDate
 
 plugins {
     id("com.jeff-media.fix-javadoc-plugin")
+    id("shadow-plugin")
 
     `maven-publish`
-    `java-library`
 }
 
 val libs: VersionCatalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
 
 tasks {
     javadoc {
@@ -22,9 +23,9 @@ tasks {
         options.overview("src/main/javadoc/overview.html")
         options.use()
         options.isDocFilesSubDirs = true
-        options.windowTitle("$name ${project.version} API Documentation")
-        options.docTitle("<h1>$name ${project.version} API</h1>")
-        options.bottom("Copyright © 2025 Ryder Belserion")
+        options.windowTitle("$name ${rootProject.version} API Documentation")
+        options.docTitle("<h1>$name ${rootProject.version} API</h1>")
+        options.bottom("Copyright © ${LocalDate.now().year} Ryder Belserion")
         options.linkSource(true)
         options.addBooleanOption("html5", true)
     }
@@ -35,7 +36,10 @@ tasks {
                 groupId = rootProject.group as String
                 artifactId = "${project.name}-api"
 
-                from(components["java"])
+                artifact(tasks.named("sourcesJar"))
+                artifact(tasks.named("javadocJar"))
+
+                from(components["shadow"])
             }
         }
 
@@ -43,14 +47,9 @@ tasks {
             maven {
                 url = uri(libs.findVersion("url").get().toString())
 
-
-                runCatching {
-                    credentials {
-                        username = System.getenv("GRADLE_USERNAME")
-                        password = System.getenv("GRADLE_PASSWORD")
-                    }
-                }.onFailure {
-
+                credentials {
+                    username = System.getenv().getOrDefault("GRADLE_USERNAME", "")
+                    password = System.getenv().getOrDefault("GRADLE_PASSWORD", "")
                 }
             }
         }
@@ -61,14 +60,5 @@ tasks {
             newLineOnMethodParameters.set(false)
             keepOriginal.set(false)
         }
-    }
-
-    compileJava {
-        options.encoding = Charsets.UTF_8.name()
-        options.release.set(25)
-    }
-
-    javadoc {
-        options.encoding = Charsets.UTF_8.name()
     }
 }

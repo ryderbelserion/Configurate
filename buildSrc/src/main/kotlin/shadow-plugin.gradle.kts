@@ -9,4 +9,8 @@ tasks {
 
         exclude("META-INF/**")
     }
+
+    build {
+        dependsOn(shadowJar)
+    }
 }

@@ -1,11 +1,11 @@
 [versions]
 ## Gradle API
 fix-javadoc = "1.19" # https://github.com/mfnalex/gradle-fix-javadoc-plugin
-feather = "0.8.2" # https://github.com/ryderbelserion/Feather
+feather = "0.11.0" # https://github.com/ryderbelserion/Feather
 shadow = "9.6.1" # https://github.com/GradleUp/shadow
 
 ## Better Annotations
-jspecify = "1.0.0" # https://jspecify.dev/docs/using/
+jspecify = "1.0.1" # https://jspecify.dev/docs/using/
 
 ## File API
 snakeyaml = "2.8.0"
